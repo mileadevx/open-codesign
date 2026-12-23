@@ -30,7 +30,7 @@ jobs:
   # ------------------------------------------------------------------
   gate:
     name: Gate (lint · typecheck · test)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     if: github.repository == 'OpenCoworkAI/open-codesign'
     env:
       RELEASE_REF: ${{ github.event_name == 'push' && github.ref || format('refs/tags/{0}', inputs.tag) }}
@@ -91,7 +91,7 @@ jobs:
 
   changelog:
     name: Build changelog
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     if: github.repository == 'OpenCoworkAI/open-codesign'
     permissions:
       contents: read
@@ -290,7 +290,7 @@ jobs:
   build-snap:
     name: Build Linux Snap (best-effort)
     needs: [gate]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     continue-on-error: true
     env:
       RELEASE_REF: ${{ github.event_name == 'push' && github.ref || format('refs/tags/{0}', inputs.tag) }}
@@ -368,7 +368,7 @@ jobs:
   provenance:
     name: Checksums + SBOM
     needs: [build]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       actions: read
       contents: read
@@ -434,7 +434,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: [build, changelog, provenance, native-intel]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       actions: read
       contents: write
@@ -489,7 +489,7 @@ jobs:
   bump-manifests:
     name: Sync packaging manifests to release
     needs: [publish]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     if: (github.event_name == 'push' && !contains(github.ref_name, '-')) || (github.event_name == 'workflow_dispatch' && inputs.draft == false && !contains(inputs.tag, '-'))
     permissions:
       contents: write
@@ -537,7 +537,7 @@ jobs:
   scoop:
     name: Bump Scoop bucket
     needs: [publish]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     if: (github.event_name == 'push' && !contains(github.ref_name, '-')) || (github.event_name == 'workflow_dispatch' && inputs.draft == false && !contains(inputs.tag, '-'))
     steps:
       - name: Guard on secret
