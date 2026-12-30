@@ -13,7 +13,7 @@ permissions: read-all
 
 jobs:
   analysis:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     if: github.event.repository.visibility == 'public'
     permissions:
       contents: read

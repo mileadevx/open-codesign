@@ -30,7 +30,7 @@ jobs:
   # ------------------------------------------------------------------
   gate:
     name: Gate (lint · typecheck · test)
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     if: github.repository == 'OpenCoworkAI/open-codesign'
     env:
       RELEASE_REF: ${{ github.event_name == 'push' && github.ref || format('refs/tags/{0}', inputs.tag) }}
@@ -91,7 +91,7 @@ jobs:
 
   changelog:
     name: Build changelog
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     if: github.repository == 'OpenCoworkAI/open-codesign'
     permissions:
       contents: read
@@ -164,14 +164,14 @@ jobs:
             artifact_glob: |
               apps/desktop/release/*.exe
               apps/desktop/release/*.zip
-          - os: self-hosted
+          - os: ubuntu-latest
             label: ubuntu-latest
             artifact_name: installer-ubuntu-latest
             artifact_glob: |
               apps/desktop/release/*.AppImage
               apps/desktop/release/*.deb
               apps/desktop/release/*.rpm
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.CI_LINUX_RUNNER || matrix.os }}
     env:
       RELEASE_REF: ${{ github.event_name == 'push' && github.ref || format('refs/tags/{0}', inputs.tag) }}
     steps:
@@ -213,7 +213,7 @@ jobs:
       # electron-builder's rpm target shells out to `rpmbuild`, which is not
       # present on ubuntu-latest by default. Install it on Linux runners only.
       - name: Install Linux packaging deps
-        if: matrix.os == 'self-hosted'
+        if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm
 
       # Build all workspace packages (turborepo respects dep graph)
@@ -290,7 +290,7 @@ jobs:
   build-snap:
     name: Build Linux Snap (best-effort)
     needs: [gate]
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     continue-on-error: true
     env:
       RELEASE_REF: ${{ github.event_name == 'push' && github.ref || format('refs/tags/{0}', inputs.tag) }}
@@ -368,7 +368,7 @@ jobs:
   provenance:
     name: Checksums + SBOM
     needs: [build]
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     permissions:
       actions: read
       contents: read
@@ -434,7 +434,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: [build, changelog, provenance, native-intel]
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     permissions:
       actions: read
       contents: write
@@ -489,7 +489,7 @@ jobs:
   bump-manifests:
     name: Sync packaging manifests to release
     needs: [publish]
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     if: (github.event_name == 'push' && !contains(github.ref_name, '-')) || (github.event_name == 'workflow_dispatch' && inputs.draft == false && !contains(inputs.tag, '-'))
     permissions:
       contents: write
@@ -537,7 +537,7 @@ jobs:
   scoop:
     name: Bump Scoop bucket
     needs: [publish]
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     if: (github.event_name == 'push' && !contains(github.ref_name, '-')) || (github.event_name == 'workflow_dispatch' && inputs.draft == false && !contains(inputs.tag, '-'))
     steps:
       - name: Guard on secret

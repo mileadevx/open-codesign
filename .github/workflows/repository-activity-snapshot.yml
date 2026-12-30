@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   snapshot:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     if: github.event.repository.visibility == 'public'
     env:
       ACTIVITY_SNAPSHOT_TOKEN: ${{ secrets.ACTIVITY_SNAPSHOT_TOKEN }}
